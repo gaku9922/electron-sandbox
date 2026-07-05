@@ -17,6 +17,17 @@ const uploadDirEl   = document.getElementById('uploadDir') as HTMLInputElement;
 const uploadBtn     = document.getElementById('uploadBtn') as HTMLButtonElement;
 const uploadError   = document.getElementById('uploadError')!;
 
+// ユーザー関連 DOM
+const userBadge      = document.getElementById('userBadge') as HTMLButtonElement;
+const userBadgeName  = document.getElementById('userBadgeName')!;
+const userModal      = document.getElementById('userModal')!;
+const userModalTitle = document.getElementById('userModalTitle')!;
+const userModalDesc  = document.getElementById('userModalDesc')!;
+const userNameInput  = document.getElementById('userNameInput') as HTMLInputElement;
+const userModalError = document.getElementById('userModalError')!;
+const userCancelBtn  = document.getElementById('userCancelBtn') as HTMLButtonElement;
+const userSaveBtn    = document.getElementById('userSaveBtn') as HTMLButtonElement;
+
 // 現在エディタで開いているファイルの相対パス
 let currentPath: string | null = null;
 
@@ -250,6 +261,94 @@ uploadBtn.addEventListener('click', async () => {
 });
 
 // ------------------------------------------------------------------ //
+//  ユーザー登録 / 名前変更
+// ------------------------------------------------------------------ //
+
+// true: 初回登録（キャンセル不可）/ false: 名前変更（キャンセル可）
+let userModalRequired = false;
+
+// ヘッダー右上のバッジに名前を反映する
+function renderUserBadge(name: string): void {
+  userBadgeName.textContent = name;
+  userBadge.hidden = false;
+}
+
+// モーダルを開く。required=true のときはキャンセルを許可しない
+function openUserModal(currentName: string, required: boolean): void {
+  userModalRequired = required;
+  userModalError.textContent = '';
+  userNameInput.value = currentName;
+
+  if (required) {
+    userModalTitle.textContent = 'ようこそ';
+    userModalDesc.textContent  = 'お名前を登録してください。';
+    userSaveBtn.textContent    = '登録';
+    userCancelBtn.hidden       = true;
+  } else {
+    userModalTitle.textContent = '名前の変更';
+    userModalDesc.textContent  = '新しいお名前を入力してください。';
+    userSaveBtn.textContent    = '保存';
+    userCancelBtn.hidden       = false;
+  }
+
+  userModal.hidden = false;
+  userNameInput.focus();
+  userNameInput.select();
+}
+
+function closeUserModal(): void {
+  userModal.hidden = true;
+}
+
+async function submitUserName(): Promise<void> {
+  userModalError.textContent = '';
+  const name = userNameInput.value.trim();
+  if (!name) {
+    userModalError.textContent = '名前を入力してください。';
+    return;
+  }
+
+  try {
+    const saved = await window.userAPI.save(name);
+    renderUserBadge(saved.name);
+    closeUserModal();
+    showToast('名前を保存しました');
+  } catch (err) {
+    userModalError.textContent = `保存失敗: ${errorMessage(err)}`;
+  }
+}
+
+userSaveBtn.addEventListener('click', submitUserName);
+
+// Enter で保存
+userNameInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') submitUserName();
+});
+
+// キャンセル（変更モードのみ表示）
+userCancelBtn.addEventListener('click', closeUserModal);
+
+// バッジクリックで名前変更
+userBadge.addEventListener('click', () => {
+  openUserModal(userBadgeName.textContent ?? '', false);
+});
+
+// 起動時: 登録済みならバッジ表示、未登録なら登録モーダルを表示
+async function initUser(): Promise<void> {
+  try {
+    const user = await window.userAPI.get();
+    if (user) {
+      renderUserBadge(user.name);
+    } else {
+      openUserModal('', true);
+    }
+  } catch {
+    // 取得に失敗した場合も登録を促す
+    openUserModal('', true);
+  }
+}
+
+// ------------------------------------------------------------------ //
 //  初期化
 // ------------------------------------------------------------------ //
 refreshBtn.addEventListener('click', refreshTree);
@@ -263,4 +362,5 @@ refreshBtn.addEventListener('click', refreshTree);
     rootBadge.textContent = '(パス取得失敗)';
   }
   refreshTree();
+  initUser();
 })();

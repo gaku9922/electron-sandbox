@@ -6,9 +6,16 @@ import type {
   DeletePayload,
   DownloadPayload,
   ReadPayload,
+  SaveUserPayload,
   UploadPayload,
+  UserConfig,
   WritePayload,
 } from '../shared/types';
+
+// ------------------------------------------------------------------ //
+//  定数: ユーザー情報の保存ファイル名（userData 配下に置く）
+// ------------------------------------------------------------------ //
+const USER_FILE = 'user.json';
 
 // ------------------------------------------------------------------ //
 //  定数: 操作対象のルートディレクトリ
@@ -37,7 +44,7 @@ const createWindow = (): void => {
 // ------------------------------------------------------------------ //
 //  IPC ハンドラ登録
 // ------------------------------------------------------------------ //
-const registerIpcHandlers = (fm: FileManager): void => {
+const registerIpcHandlers = (fm: FileManager, userFm: FileManager): void => {
   // ROOT_DIR のパスを返す
   ipcMain.handle('fs:getRootDir', () => ROOT_DIR);
 
@@ -90,6 +97,31 @@ const registerIpcHandlers = (fm: FileManager): void => {
     fm.uploadFile(filePaths[0], destRelativeDir);
     return fm.listTree();
   });
+
+  // ------------------------------------------------------------------ //
+  //  ユーザー情報: 取得（未登録なら null）
+  // ------------------------------------------------------------------ //
+  ipcMain.handle('user:get', (): UserConfig | null => {
+    try {
+      return userFm.readJson(USER_FILE) as UserConfig;
+    } catch {
+      // ファイル未作成 = 未登録
+      return null;
+    }
+  });
+
+  // ------------------------------------------------------------------ //
+  //  ユーザー情報: 保存（新規登録 / 名前変更）
+  // ------------------------------------------------------------------ //
+  ipcMain.handle('user:save', (_event, { name }: SaveUserPayload): UserConfig => {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      throw new Error('名前を入力してください。');
+    }
+    const config: UserConfig = { name: trimmed };
+    userFm.writeJson(USER_FILE, config);
+    return config;
+  });
 };
 
 // ------------------------------------------------------------------ //
@@ -97,7 +129,10 @@ const registerIpcHandlers = (fm: FileManager): void => {
 // ------------------------------------------------------------------ //
 app.whenReady().then(() => {
   const fm = new FileManager(ROOT_DIR);
-  registerIpcHandlers(fm);
+  // ユーザー情報は OS のユーザーデータ領域に保存する。
+  // ここは NSIS 等でインストールした後でも書き込み可能な領域。
+  const userFm = new FileManager(app.getPath('userData'));
+  registerIpcHandlers(fm, userFm);
   createWindow();
 
   app.on('activate', () => {

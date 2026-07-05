@@ -24,6 +24,13 @@ export type TreeNode = JsonFileNode | OtherFileNode | DirNode;
 
 export type JsonValue = unknown;
 
+// ------------------------------------------------------------------ //
+//  ユーザー情報
+// ------------------------------------------------------------------ //
+export interface UserConfig {
+  name: string;
+}
+
 export interface FileAPI {
   getRootDir(): Promise<string>;
   list(): Promise<TreeNode[]>;
@@ -32,6 +39,15 @@ export interface FileAPI {
   delete(relativePath: string): Promise<TreeNode[]>;
   download(relativePath: string): Promise<void>;
   upload(destRelativeDir: string): Promise<TreeNode[]>;
+}
+
+// ------------------------------------------------------------------ //
+//  ユーザー情報の読み書き API（ファイル操作とは別系統）
+// ------------------------------------------------------------------ //
+export interface UserAPI {
+  // 未登録の場合は null を返す
+  get(): Promise<UserConfig | null>;
+  save(name: string): Promise<UserConfig>;
 }
 
 export interface ReadPayload {
@@ -53,4 +69,8 @@ export interface DownloadPayload {
 
 export interface UploadPayload {
   destRelativeDir: string;
+}
+
+export interface SaveUserPayload {
+  name: string;
 }

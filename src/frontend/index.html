@@ -11,6 +11,10 @@
     <span class="app-header__bar"></span>
     <h1>JSON ファイルマネージャー</h1>
     <span class="root-badge" id="rootBadge">読み込み中…</span>
+    <button class="user-badge" id="userBadge" title="クリックで名前を変更" hidden>
+      <span class="user-badge__icon">●</span>
+      <span class="user-badge__name" id="userBadgeName"></span>
+    </button>
   </header>
 
   <main class="layout">
@@ -86,6 +90,24 @@
     </aside>
 
   </main>
+
+  <!-- ===== ユーザー登録 / 名前変更モーダル ===== -->
+  <div class="modal-overlay" id="userModal" hidden>
+    <div class="modal-card">
+      <h2 class="modal-title" id="userModalTitle">ようこそ</h2>
+      <p class="modal-desc" id="userModalDesc">お名前を登録してください。</p>
+      <label class="form-label">
+        名前
+        <input class="form-input" type="text" id="userNameInput"
+               placeholder="山田 太郎" autocomplete="off">
+      </label>
+      <p class="editor-error" id="userModalError"></p>
+      <div class="modal-actions">
+        <button class="btn" id="userCancelBtn" hidden>キャンセル</button>
+        <button class="btn btn--primary" id="userSaveBtn">登録</button>
+      </div>
+    </div>
+  </div>
 
   <script src="./renderer.js"></script>
 </body>

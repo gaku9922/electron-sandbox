@@ -1,11 +1,12 @@
 // ------------------------------------------------------------------ //
 //  フロントエンドへの型拡張
 // ------------------------------------------------------------------ //
-import type { FileAPI, TreeNode as SharedTreeNode } from '../shared/types';
+import type { FileAPI, UserAPI, TreeNode as SharedTreeNode } from '../shared/types';
 
 declare global {
   interface Window {
     fileAPI: FileAPI;
+    userAPI: UserAPI;
   }
 
   type TreeNode = SharedTreeNode;
