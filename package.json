@@ -1,14 +1,14 @@
 {
-  "name": "electron-sandbax",
+  "name": "electron-sandbox",
   "version": "1.0.0",
   "description": "",
-  "homepage": "https://github.com/gaku9922/electron-sandbax#readme",
+  "homepage": "https://github.com/gaku9922/electron-sandbox#readme",
   "bugs": {
-    "url": "https://github.com/gaku9922/electron-sandbax/issues"
+    "url": "https://github.com/gaku9922/electron-sandbox/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gaku9922/electron-sandbax.git"
+    "url": "git+https://github.com/gaku9922/electron-sandbox.git"
   },
   "license": "ISC",
   "author": "",

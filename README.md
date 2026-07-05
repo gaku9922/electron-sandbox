@@ -1,1 +1,1 @@
-# electron-sandbax
+# electron-sandbox
