@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import type { FileAPI, JsonValue } from '../shared/types';
+import type { FileAPI, JsonValue, UserAPI } from '../shared/types';
 
 // ------------------------------------------------------------------ //
 //  フロントエンドに公開するAPIの定義
@@ -26,6 +26,16 @@ const fileAPI: FileAPI = {
 };
 
 // ------------------------------------------------------------------ //
+//  ユーザー情報 API の定義
+// ------------------------------------------------------------------ //
+const userAPI: UserAPI = {
+  get: () => ipcRenderer.invoke('user:get'),
+
+  save: (name: string) => ipcRenderer.invoke('user:save', { name }),
+};
+
+// ------------------------------------------------------------------ //
 //  APIの公開
 // ------------------------------------------------------------------ //
 contextBridge.exposeInMainWorld('fileAPI', fileAPI);
+contextBridge.exposeInMainWorld('userAPI', userAPI);
